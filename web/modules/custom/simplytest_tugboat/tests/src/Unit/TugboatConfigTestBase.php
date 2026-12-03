@@ -56,4 +56,16 @@ abstract class TugboatConfigTestBase extends UnitTestCase {
    */
   abstract public static function configData(): \Generator;
 
+  /**
+   * The commands that add a project's development dependencies.
+   *
+   * @return list<string>
+   */
+  protected static function devDependencyCommands(string $project): array {
+    return [
+      str_replace('%s', $project, 'cd stm && jq -r --slurpfile root composer.json \'.packages[] | select(.name == "drupal/%s") | .["require-dev"] // {} | to_entries[] | select((.key | test("^drupal/(?!core$|core-|coder$|drupal-extension$)")) and ($root[0].require[.key] == null)) | "\(.key):\(.value)"\' composer.lock > /tmp/dev-dependencies.txt'),
+      'cd stm && xargs -r -d \'\n\' composer require --no-install < /tmp/dev-dependencies.txt || xargs -r -d \'\n\' -n 1 composer require --no-install < /tmp/dev-dependencies.txt || echo "Skipped development dependencies that could not be installed"',
+    ];
+  }
+
 }

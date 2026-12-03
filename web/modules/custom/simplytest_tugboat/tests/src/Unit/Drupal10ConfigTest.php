@@ -49,6 +49,7 @@ final class Drupal10ConfigTest extends TugboatConfigTestBase {
               'cd "${TUGBOAT_ROOT}/stm" && composer require --dev --no-install drupal/core:10.0.0-alpha3',
               'echo "SIMPLYEST_STAGE_DOWNLOAD"',
               'cd stm && composer require drupal/token:1.x-dev --no-install',
+              ...self::devDependencyCommands('token'),
               'echo "SIMPLYEST_STAGE_PATCHING"',
               'cd stm && composer update --no-ansi',
               'echo "SIMPLYEST_STAGE_INSTALLING"',
