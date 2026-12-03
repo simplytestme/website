@@ -96,6 +96,11 @@ final readonly class PreviewConfigGenerator {
    */
   private const string LOGIN_LINK_COMMAND = 'cd "${DOCROOT}" && echo "SIMPLYTEST_LOGIN_URL $(../vendor/bin/drush uli --uri="${TUGBOAT_DEFAULT_SERVICE_URL}" /)"';
 
+  /**
+   * Lists the development dependencies to add, one `name:constraint` per line.
+   */
+  private const string DEV_DEPENDENCIES_FILE = '/tmp/dev-dependencies.txt';
+
   public function __construct(
     // @todo what if all builds were a plugin – so D7, D8, D9, Umami, Commerce?
     private OneClickDemoPluginManager $oneClickDemoManager
@@ -468,6 +473,9 @@ final readonly class PreviewConfigGenerator {
       foreach ($parameters['additionals'] as $additional) {
         $commands[] = sprintf('cd stm && composer require drupal/%s:%s --no-install', $additional['shortname'], $this->getComposerCompatibleVersionString($additional['version']));
       }
+      if (!$is_core) {
+        $commands = [...$commands, ...$this->getDevDependencyCommands($parameters['project'])];
+      }
     }
     else if ($parameters['major_version'] === 8) {
       $commands[] = 'cd "${DOCROOT}" && composer require zaporylie/composer-drupal-optimizations:^1.0 --no-install';
@@ -492,6 +500,38 @@ final readonly class PreviewConfigGenerator {
       }
     }
     return $commands;
+  }
+
+  /**
+   * Adds the Drupal projects a project lists in its `require-dev`.
+   *
+   * Modules list the projects they optionally integrate with there, and
+   * Composer ignores `require-dev` for anything but the root package. The code
+   * is only made available: nothing here is enabled.
+   *
+   * This runs after the additional projects are required, so a version chosen
+   * in the launch form wins. Drupal core and development tools are left out,
+   * since sandboxes do not run tests.
+   *
+   * A package that cannot be installed must not fail the build, so when the
+   * whole set does not resolve, each package is tried on its own.
+   *
+   * @return list<string>
+   *
+   * @see https://git.drupalcode.org/project/simplytest/-/work_items/3552820
+   */
+  private function getDevDependencyCommands(string $project): array {
+    $filter = sprintf(
+      '.packages[] | select(.name == "drupal/%s") | .["require-dev"] // {} | to_entries[]'
+      . ' | select((.key | test("^drupal/(?!core$|core-|coder$|drupal-extension$)")) and ($root[0].require[.key] == null))'
+      . ' | "\(.key):\(.value)"',
+      $project
+    );
+    $require = "xargs -r -d '\\n' %scomposer require --no-install < " . self::DEV_DEPENDENCIES_FILE;
+    return [
+      "cd stm && jq -r --slurpfile root composer.json '$filter' composer.lock > " . self::DEV_DEPENDENCIES_FILE,
+      sprintf("cd stm && $require || $require || echo \"Skipped development dependencies that could not be installed\"", '', '-n 1 '),
+    ];
   }
 
   private function getLegacyPatchCommand($project_type, $project_name, $patch) {
