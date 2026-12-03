@@ -50,11 +50,11 @@ final readonly class ProjectVersionManager {
       $invalidate_caches = TRUE;
       foreach ($release_data['releases'] as $release) {
         assert($release instanceof ProjectRelease);
-        $this->database->merge(self::TABLE_NAME)
-          ->keys([
-            'short_name' => $project,
-            'version' => $release->version,
-          ])
+        // Another request can store the same release while this one runs in a
+        // transaction that cannot see it, so a merge() would still insert it
+        // and fail on the duplicate key.
+        $this->database->upsert(self::TABLE_NAME)
+          ->key(['short_name', 'version'])
           ->fields([
             'short_name' => $project,
             'version' => $release->version,
