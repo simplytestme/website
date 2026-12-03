@@ -89,3 +89,17 @@ function simplytest_update_11003(): void {
     ->set('favicon.use_default', FALSE)
     ->save();
 }
+
+/**
+ * Moves the front page off the launch form and onto its own page.
+ */
+function simplytest_update_11004(): void {
+  // Config import would set this on its own, from system.site.yml. Setting it
+  // here instead means the database matches config/sync by the time anything
+  // compares the two.
+  //
+  // @see simplytest_update_11001()
+  \Drupal::configFactory()->getEditable('system.site')
+    ->set('page.front', '/home')
+    ->save();
+}

@@ -127,7 +127,7 @@ function prefillUrl(submission, { includePatches = true } = {}) {
   if (includePatches) {
     submission.patches.forEach((patch) => params.append('patch', patch));
   }
-  return `/?${params.toString()}`;
+  return `/configure?${params.toString()}`;
 }
 
 function formatDuration(from, to) {

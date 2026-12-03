@@ -73,7 +73,7 @@ describe('Progress page handling of a refused patch', function () {
     cy.contains('a', 'Fix the patch and rebuild').should(
       'have.attr',
       'href',
-      `/?project=drupal&version=11.4.6&core=11.4.6&profile=minimal&patch=${encodeURIComponent(PATCH_URL)}`,
+      `/configure?project=drupal&version=11.4.6&core=11.4.6&profile=minimal&patch=${encodeURIComponent(PATCH_URL)}`,
     );
 
     // Well past the redirect delay, the page is still here.

@@ -54,6 +54,34 @@ class SimplyTestLaunch implements ContainerInjectionInterface {
     );
   }
 
+  /**
+   * The home page, which forwards launch links to the launch form.
+   *
+   * The progress page used to hand out launch links to the home page.
+   *
+   * @return array<string, mixed>|\Drupal\Core\Routing\LocalRedirectResponse
+   */
+  public function home(Request $request): array|LocalRedirectResponse {
+    if ($request->query->has('project')) {
+      // The page and this redirect share a route but vary by unrelated
+      // contexts, which Dynamic Page Cache cannot store side by side.
+      $response = $this->redirectToConfigure($request->query->all());
+      $response->getCacheableMetadata()->setCacheMaxAge(0);
+      return $response;
+    }
+    return [
+      '#markup' => Markup::create('<div class="simplytest-react-component" id="home_mount"></div>'),
+      '#attached' => [
+        'library' => [
+          'simplytest_theme/launcher',
+        ],
+      ],
+      '#cache' => [
+        'contexts' => ['url.query_args:project'],
+      ],
+    ];
+  }
+
   public function configure(Request $request): array {
     return [
       'mount' => [
@@ -100,22 +128,28 @@ class SimplyTestLaunch implements ContainerInjectionInterface {
       }
     }
 
-    $configure_url = Url::fromRoute('simplytest_launch.configure', [], [
-      'query' => $query,
-    ]);
-
-    $configure_url_generated = $configure_url->toString(TRUE);
-    $response = new LocalRedirectResponse($configure_url_generated->getGeneratedUrl());
-    $response->addCacheableDependency($configure_url_generated);
-
-    $cacheable_metadata = new CacheableMetadata();
-    $cacheable_metadata->addCacheContexts(['url.query_args']);
-    $cacheable_metadata->addCacheTags(["project_versions:$project"]);
-    $response->addCacheableDependency($cacheable_metadata);
+    $response = $this->redirectToConfigure($query);
+    $response->addCacheableDependency(
+      (new CacheableMetadata())->addCacheTags(["project_versions:$project"])
+    );
     return $response;
   }
 
+  /**
+   * @param array<string, mixed> $query
+   */
+  private function redirectToConfigure(array $query): LocalRedirectResponse {
+    $configure_url = Url::fromRoute('simplytest_launch.configure', [], [
+      'query' => $query,
+    ])->toString(TRUE);
 
+    $response = new LocalRedirectResponse($configure_url->getGeneratedUrl());
+    $response->addCacheableDependency($configure_url);
+    $response->addCacheableDependency(
+      (new CacheableMetadata())->addCacheContexts(['url.query_args'])
+    );
+    return $response;
+  }
 
   /**
    * Project launcher service for react.
