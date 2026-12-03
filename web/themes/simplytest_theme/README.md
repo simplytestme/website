@@ -1,7 +1,7 @@
 # SimplyTest theme
 
-The launch form and progress page are React apps (`lib/`), mounted into Drupal
-at `#launcher_mount` and `#progress_mount`. Styling is Tailwind, with the
+The home page, launch form, and progress page are React apps (`lib/`), mounted
+into Drupal at `#home_mount`, `#launcher_mount`, and `#progress_mount`. Styling is Tailwind, with the
 design tokens defined in the repo-root `tailwind.config.js`; the design
 reference lives in `design_handoff_simplytest_redesign/`.
 

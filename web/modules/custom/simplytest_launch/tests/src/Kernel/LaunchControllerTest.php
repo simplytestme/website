@@ -26,6 +26,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 #[CoversClass(SimplyTestLaunch::class)]
+#[CoversMethod(SimplyTestLaunch::class, 'home')]
 #[CoversMethod(SimplyTestLaunch::class, 'configure')]
 #[CoversMethod(SimplyTestLaunch::class, 'projectSelector')]
 #[CoversMethod(SimplyTestLaunch::class, 'launchProject')]
@@ -71,6 +72,34 @@ final class LaunchControllerTest extends KernelTestBase {
         'insecure' => 0,
       ])
       ->execute();
+  }
+
+  public function testHome(): void {
+    $response = $this->handle(Request::create('/home', 'GET'));
+
+    self::assertEquals(200, $response->getStatusCode());
+    self::assertStringContainsString('home_mount', (string) $response->getContent());
+  }
+
+  /**
+   * Launch links to the home page keep working, with everything they carry.
+   */
+  public function testHomeForwardsLaunchLinks(): void {
+    $query = [
+      'project' => 'token',
+      'version' => '8.x-1.9',
+      'core' => '11.3',
+      'patch' => 'https://example.com/a.patch',
+    ];
+    $response = $this->handleRedirect(Request::create('/home', 'GET', $query));
+
+    self::assertEquals(302, $response->getStatusCode());
+    self::assertEquals('/configure', parse_url($response->getTargetUrl(), PHP_URL_PATH));
+    parse_str((string) parse_url($response->getTargetUrl(), PHP_URL_QUERY), $forwarded);
+    self::assertEquals($query, $forwarded);
+    // Caching it logs a warning, because the page at this route varies by
+    // unrelated contexts.
+    self::assertSame(0, $response->getCacheableMetadata()->getCacheMaxAge());
   }
 
   public function testConfigure(): void {
