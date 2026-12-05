@@ -33,6 +33,11 @@ class Commerce extends OneClickDemoBase {
       'cd "${TUGBOAT_ROOT}" && composer create-project centarro/commerce-kickstart-project stm --no-install --stability dev --no-interaction',
       // Remove bin-dir customization,
       'cd "${TUGBOAT_ROOT}/stm" && composer config bin-dir --unset',
+      // Commerce 3.4.0 creates the product body field storage as text_long,
+      // and the Kickstart demo recipe still configures that field as
+      // text_with_summary, so the recipe fails to install. Hold Commerce on
+      // 3.3 until the recipe is updated.
+      'cd "${TUGBOAT_ROOT}/stm" && composer require "drupal/commerce:>=3.3.14 <3.4" --no-update',
       'cd "${TUGBOAT_ROOT}/stm" && composer install',
       'ln -snf "${TUGBOAT_ROOT}/stm/web" "${DOCROOT}"'
     ];
