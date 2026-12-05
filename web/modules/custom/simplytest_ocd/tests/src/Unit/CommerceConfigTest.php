@@ -34,6 +34,7 @@ final class CommerceConfigTest extends OneClickDemoConfigTestBase {
             'echo "SIMPLYEST_STAGE_DOWNLOAD"',
             'cd "${TUGBOAT_ROOT}" && composer create-project centarro/commerce-kickstart-project stm --no-install --stability dev --no-interaction',
             'cd "${TUGBOAT_ROOT}/stm" && composer config bin-dir --unset',
+            'cd "${TUGBOAT_ROOT}/stm" && composer require "drupal/commerce:>=3.3.14 <3.4" --no-update',
             'cd "${TUGBOAT_ROOT}/stm" && composer install',
             'ln -snf "${TUGBOAT_ROOT}/stm/web" "${DOCROOT}"',
             'echo "SIMPLYEST_STAGE_PATCHING"',
