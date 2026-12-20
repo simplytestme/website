@@ -43,7 +43,7 @@
         "drupal/queue_unique": "^4.0",
         "drupal/tugboat": "^1.0@alpha",
         "drush/drush": "^13",
-        "sentry/sentry": "^4.31"
+        "sentry/sentry": "^5.0"
     },
     "require-dev": {
         "brianium/paratest": "^7.8",
